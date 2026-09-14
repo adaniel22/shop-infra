@@ -103,7 +103,7 @@ git clone git@github.com:adaniel22/shop-frontend.git
 ## Getting started
 
 **Prerequisites:** Docker Engine with the Compose plugin, and Node.js 24 on the host
-if you want to run database migrations or the frontend.
+if you want to run the frontend or work on a service outside Docker.
 
 ### 1. Configure the environment
 
@@ -145,15 +145,37 @@ The first build takes a few minutes. Verify the gateway is up:
 curl http://localhost:8080/health
 ```
 
-### 3. Run the database migrations
+### 3. Migrations and seeding
 
-Migrations are **not** applied automatically at container start. Run them once from
-the host, from each service repository, against the published database ports (each
-service repo has its own `.env` pointing at `localhost`):
+Nothing to do — this is automatic. Every NestJS service is started by its own
+`docker-entrypoint.sh`, which applies the pending MikroORM migrations and only then
+execs the app, so the schema is always up to date by the time the service listens:
+
+```bash
+npm run migration:prod   # mikro-orm migration:up --config ./dist/mikro-orm.config.js
+```
+
+`catalog-service` additionally runs its seeder between the two steps:
+
+```bash
+npm run seed:prod        # mikro-orm seeder:run --config ./dist/mikro-orm.config.js
+```
+
+The seeder is idempotent — it inserts the sample products only when the `product`
+table is empty — so restarts and rebuilds never duplicate data. To watch it happen:
+
+```bash
+docker compose logs catalog-service | head
+```
+
+**Local (non-container) development.** If you run a service directly on the host
+against the published database ports (each service repo has its own `.env` pointing
+at `localhost`), you do need the manual commands:
 
 ```bash
 cd ../auth-service    && npm install && npm run mikro-orm -- migration:up
 cd ../catalog-service && npm install && npm run mikro-orm -- migration:up
+cd ../catalog-service && npm run mikro-orm -- seeder:run
 cd ../order-service   && npm install && npm run mikro-orm -- migration:up
 ```
 
@@ -188,8 +210,7 @@ allows via CORS.
 | nats | 8222 | Monitoring endpoint (`/varz`) |
 
 In production only the gateway (and the frontend) should be exposed; the service
-and database ports are published here to keep local development and migrations
-convenient.
+and database ports are published here to keep local development convenient.
 
 ## Common operations
 
@@ -204,4 +225,5 @@ docker compose down -v                    # stop everything and drop the databas
 
 Database data lives in the named volumes `auth-db-data`, `catalog-db-data` and
 `order-db-data`, so it survives `docker compose down`. After a `down -v` the
-migrations have to be re-applied.
+databases come back empty, but the next start re-applies the migrations and re-seeds
+the catalog on its own.
