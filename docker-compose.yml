@@ -129,6 +129,7 @@ services: # ===== ADATBÁZISOK =====
   notification-service:
     build: ../notification-service
     container_name: notification-service
+    init: true
     environment:
       APP_NAME: Laravel
       APP_ENV: production
