@@ -7,7 +7,7 @@ services: # ===== ADATBÁZISOK =====
       POSTGRES_PASSWORD: ${AUTH_DB_PASSWORD}
       POSTGRES_DB: ${AUTH_DB_NAME}
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - auth-db-data:/var/lib/postgresql/data
     networks:
@@ -22,7 +22,7 @@ services: # ===== ADATBÁZISOK =====
       POSTGRES_PASSWORD: ${CATALOG_DB_PASSWORD}
       POSTGRES_DB: ${CATALOG_DB_NAME}
     ports:
-      - "5433:5432"
+      - "127.0.0.1:5433:5432"
     volumes:
       - catalog-db-data:/var/lib/postgresql/data
     networks:
@@ -37,7 +37,7 @@ services: # ===== ADATBÁZISOK =====
       POSTGRES_PASSWORD: ${ORDER_DB_PASSWORD}
       POSTGRES_DB: ${ORDER_DB_NAME}
     ports:
-      - "5434:5432"
+      - "127.0.0.1:5434:5432"
     volumes:
       - order-db-data:/var/lib/postgresql/data
     networks:
@@ -48,7 +48,7 @@ services: # ===== ADATBÁZISOK =====
     build: ../auth-service
     container_name: auth-service
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3000:3000"
     environment:
       DB_HOST: auth-db
       DB_PORT: 5432
@@ -69,7 +69,7 @@ services: # ===== ADATBÁZISOK =====
     build: ../catalog-service
     container_name: catalog-service
     ports:
-      - "3001:3001"
+      - "127.0.0.1:3001:3001"
     environment:
       DB_HOST: catalog-db
       DB_PORT: 5432
@@ -88,7 +88,7 @@ services: # ===== ADATBÁZISOK =====
     build: ../order-service
     container_name: order-service
     ports:
-      - "3002:3002"
+      - "127.0.0.1:3002:3002"
     environment:
       DB_HOST: order-db
       DB_PORT: 5432
@@ -111,7 +111,7 @@ services: # ===== ADATBÁZISOK =====
     build: ../api-gateway
     container_name: api-gateway
     ports:
-      - "8080:8080"
+      - "127.0.0.1:8080:8080"
     environment:
       PORT: 8080
       JWT_SECRET: ${JWT_SECRET}
@@ -150,8 +150,8 @@ services: # ===== ADATBÁZISOK =====
     container_name: shop-nats
     command: [ "--jetstream", "--http_port", "8222" ]
     ports:
-      - "4222:4222"
-      - "8222:8222"
+      - "127.0.0.1:4222:4222"
+      - "127.0.0.1:8222:8222"
     networks:
       - shop-network
     restart: unless-stopped
